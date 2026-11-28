@@ -1,0 +1,54 @@
+name: build
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  REGISTRY: ghcr.io/ddund
+
+jobs:
+  apps:
+    runs-on: ubuntu-latest
+    outputs:
+      apps: ${{ steps.list.outputs.apps }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: List apps
+        id: list
+        run: echo "apps=$(ls apps | sed 's/\.env$//' | jq --raw-input . | jq --compact-output --slurp .)" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: apps
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        app: ${{ fromJSON(needs.apps.outputs.apps) }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build image
+        run: ./build.sh "${{ matrix.app }}" "$REGISTRY/${{ matrix.app }}"
+
+      - name: Smoke test
+        run: ./smoke-test.sh "${{ matrix.app }}" "$REGISTRY/${{ matrix.app }}:latest"
+
+      # Steps below only run on pushes to main / manual dispatch, not on PRs.
+      - name: Log in to GHCR
+        if: github.event_name != 'pull_request'
+        uses: redhat-actions/podman-login@v2
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Push image
+        if: github.event_name != 'pull_request'
+        run: podman push --all-tags "$REGISTRY/${{ matrix.app }}"
