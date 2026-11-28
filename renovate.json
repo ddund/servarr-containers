@@ -9,10 +9,9 @@
       "description": "Servarr app release and asset checksum in apps/*.env",
       "managerFilePatterns": ["/^apps/.+\\.env$/"],
       "matchStrings": [
-        "UPSTREAM=(?<depName>\\S+)\\nVERSION=(?<currentValue>\\S+)\\nASSET=\\S+\\nSHA256=(?<currentDigest>[a-f0-9]{64})"
+        "UPSTREAM=(?<depName>\\S+)\\nTAG=(?<currentValue>\\S+)\\nVERSION=\\S+\\nASSET=\\S+\\nSHA256=(?<currentDigest>[a-f0-9]{64})"
       ],
       "datasourceTemplate": "github-release-attachments",
-      "extractVersionTemplate": "^v(?<version>.+)$",
       "versioningTemplate": "loose"
     }
   ],
