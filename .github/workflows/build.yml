@@ -51,4 +51,7 @@ jobs:
 
       - name: Push image
         if: github.event_name != 'pull_request'
-        run: podman push --all-tags "$REGISTRY/${{ matrix.app }}"
+        run: |
+          source "apps/${{ matrix.app }}.env"
+          podman push "$REGISTRY/${{ matrix.app }}:latest"
+          podman push "$REGISTRY/${{ matrix.app }}:$VERSION"
