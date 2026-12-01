@@ -1,0 +1,5 @@
+setuptools==84.2.1
+lxml==6.2.1
+numpy==2.3.5
+webrtcvad-wheels==2.0.14.post1
+Pillow==13.0.0
