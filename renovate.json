@@ -17,6 +17,11 @@
   ],
   "packageRules": [
     {
+      "description": "numpy 2.4 needs newer CPU features and can segfault on older hardware (see Bazarr's requirements.txt)",
+      "matchPackageNames": ["numpy"],
+      "allowedVersions": "<2.4"
+    },
+    {
       "matchManagers": ["dockerfile"],
       "matchPackageNames": [
         "registry.access.redhat.com/ubi9/ubi",

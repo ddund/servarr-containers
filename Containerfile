@@ -4,7 +4,7 @@ ARG URL
 ARG SHA256
 ARG VERSION
 ARG BRANCH
-RUN curl --fail --silent --show-error --location --output /tmp/app.tar.gz "$URL" \
+RUN curl --fail --silent --show-error --location --retry 3 --retry-delay 5 --output /tmp/app.tar.gz "$URL" \
  && echo "$SHA256  /tmp/app.tar.gz" | sha256sum --check \
  && mkdir --parents /app/bin \
  && tar --extract --gzip --file /tmp/app.tar.gz --directory /app/bin --strip-components=1 \

@@ -1,0 +1,41 @@
+# --- Fetch stage ---
+FROM registry.access.redhat.com/ubi9/ubi@sha256:3fe9cb1e41ae96bc810fd250c173acc5ec8e4fca154f9888c8d5f33b37d80bb4 AS fetch
+ARG URL
+ARG SHA256
+RUN curl --fail --silent --show-error --location --retry 3 --retry-delay 5 --output /tmp/app.zip "$URL" \
+ && echo "$SHA256  /tmp/app.zip" | sha256sum --check \
+ && mkdir /app \
+ && python3 -m zipfile --extract /tmp/app.zip /app
+
+# --- Python dependencies stage ---
+FROM registry.access.redhat.com/ubi9/ubi@sha256:3fe9cb1e41ae96bc810fd250c173acc5ec8e4fca154f9888c8d5f33b37d80bb4 AS venv
+COPY bazarr-requirements.txt /tmp/requirements.txt
+RUN dnf install --assumeyes --nodocs --setopt=install_weak_deps=0 python3.12 python3.12-pip \
+ && dnf clean all \
+ && python3.12 -m venv /opt/venv \
+ && /opt/venv/bin/pip install --no-cache-dir --only-binary=:all: --requirement /tmp/requirements.txt
+
+# --- Runtime stage ---
+FROM registry.access.redhat.com/ubi9/ubi-minimal@sha256:5b61e076a4f213441175e0b7b48f4c0ddd574760d78fddb098c426e0417d1fe3
+RUN microdnf install --assumeyes --nodocs --setopt=install_weak_deps=0 python3.12 tzdata \
+ && microdnf clean all \
+ && mkdir /config
+COPY --from=venv /opt/venv /opt/venv
+COPY --from=fetch /app /opt/app
+
+ARG APP_NAME
+ARG VERSION
+ARG REVISION
+ARG PORT
+ENV NO_UPDATE=true \
+    PYTHONDONTWRITEBYTECODE=1 \
+    BAZARR_PACKAGE_VERSION=${VERSION} \
+    BAZARR_PACKAGE_AUTHOR=ddund/servarr-containers
+EXPOSE ${PORT}/tcp
+ENTRYPOINT ["/opt/venv/bin/python", "/opt/app/bazarr.py", "--config", "/config"]
+
+LABEL org.opencontainers.image.title="${APP_NAME}" \
+      org.opencontainers.image.description="${APP_NAME} repackaged from the official release" \
+      org.opencontainers.image.source="https://github.com/ddund/servarr-containers" \
+      org.opencontainers.image.version="${VERSION}" \
+      org.opencontainers.image.revision="${REVISION}"

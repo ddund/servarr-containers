@@ -13,9 +13,10 @@ cd "$(git rev-parse --show-toplevel)"
 source "apps/$app.env"
 
 buildah bud \
+    --file "${CONTAINERFILE:-Containerfile}" \
     --build-arg APP_NAME="$APP_NAME" \
     --build-arg VERSION="$VERSION" \
-    --build-arg BRANCH="$BRANCH" \
+    --build-arg BRANCH="${BRANCH:-}" \
     --build-arg PORT="$PORT" \
     --build-arg URL="https://github.com/$UPSTREAM/releases/download/v$VERSION/$ASSET" \
     --build-arg SHA256="$SHA256" \
