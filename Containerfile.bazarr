@@ -1,5 +1,5 @@
 # --- Fetch stage ---
-FROM registry.access.redhat.com/ubi9/ubi@sha256:737372cd5a3c4df27e642c932737787c1374241ba616b1dea5277e1a8264f252 AS fetch
+FROM registry.access.redhat.com/ubi9/ubi@sha256:22e90e7a665159eb25f5a58fd77d44422561a7978e737429d7ba979e14b00450 AS fetch
 ARG URL
 ARG SHA256
 RUN curl --fail --silent --show-error --location --retry 3 --retry-delay 5 --output /tmp/app.zip "$URL" \
@@ -8,7 +8,7 @@ RUN curl --fail --silent --show-error --location --retry 3 --retry-delay 5 --out
  && python3 -m zipfile --extract /tmp/app.zip /app
 
 # --- Python dependencies stage ---
-FROM registry.access.redhat.com/ubi9/ubi@sha256:737372cd5a3c4df27e642c932737787c1374241ba616b1dea5277e1a8264f252 AS venv
+FROM registry.access.redhat.com/ubi9/ubi@sha256:22e90e7a665159eb25f5a58fd77d44422561a7978e737429d7ba979e14b00450 AS venv
 COPY bazarr-requirements.txt /tmp/requirements.txt
 RUN dnf install --assumeyes --nodocs --setopt=install_weak_deps=0 python3.12 python3.12-pip \
  && dnf clean all \
@@ -16,7 +16,7 @@ RUN dnf install --assumeyes --nodocs --setopt=install_weak_deps=0 python3.12 pyt
  && /opt/venv/bin/pip install --no-cache-dir --only-binary=:all: --requirement /tmp/requirements.txt
 
 # --- Runtime stage ---
-FROM registry.access.redhat.com/ubi9/ubi-minimal@sha256:d529488be6796da23a6957df54c1ba7319372de0b1e35f941626998ccdbcfa2b
+FROM registry.access.redhat.com/ubi9/ubi-minimal@sha256:597d58634e145d840c1508f8c4997e4b3e3a946447f50ab45324ebfcc4769e69
 RUN microdnf install --assumeyes --nodocs --setopt=install_weak_deps=0 python3.12 tzdata \
  && microdnf clean all \
  && mkdir /config
