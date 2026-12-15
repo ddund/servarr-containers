@@ -1,5 +1,5 @@
 # --- Fetch stage ---
-FROM registry.access.redhat.com/ubi9/ubi@sha256:74ca8632a1b3464c19ba51a1c3570c6fc0f44e2559c4a2509ac6eec8e6a9c160 AS fetch
+FROM registry.access.redhat.com/ubi9/ubi@sha256:27cd4d7a9fb967d498008b5d1691b4d867d2c391d5e1a55bdfd36c8b3164a83b AS fetch
 ARG URL
 ARG SHA256
 ARG VERSION
@@ -16,7 +16,7 @@ RUN curl --fail --silent --show-error --location --retry 3 --retry-delay 5 --out
     "Branch=$BRANCH" > /app/package_info
 
 # --- Runtime stage ---
-FROM registry.access.redhat.com/ubi9/ubi-minimal@sha256:969c614c9128a36df6652a1b2a4e8cd20f3bb8ee0e95b4a2942389d374e82d74
+FROM registry.access.redhat.com/ubi9/ubi-minimal@sha256:1d62b1883cb801db5602de69e125bc565651709dd454556f13a722b731445820
 RUN microdnf install --assumeyes --nodocs --setopt=install_weak_deps=0 libicu tzdata \
  && microdnf clean all \
  && mkdir /config
