@@ -1,5 +1,5 @@
 # --- Fetch stage ---
-FROM registry.access.redhat.com/ubi9/ubi@sha256:a4b526ded4838f37fb5a3dc14ff242e61444b765ca261caf7ce8a40061f476d5 AS fetch
+FROM registry.access.redhat.com/ubi9/ubi@sha256:2d21cd0f4df65ece0483d3c4469887d09070077ebef20efb9f3da67016718096 AS fetch
 ARG URL
 ARG SHA256
 RUN curl --fail --silent --show-error --location --retry 3 --retry-delay 5 --output /tmp/app.zip "$URL" \
@@ -8,7 +8,7 @@ RUN curl --fail --silent --show-error --location --retry 3 --retry-delay 5 --out
  && python3 -m zipfile --extract /tmp/app.zip /app
 
 # --- Python dependencies stage ---
-FROM registry.access.redhat.com/ubi9/ubi@sha256:a4b526ded4838f37fb5a3dc14ff242e61444b765ca261caf7ce8a40061f476d5 AS venv
+FROM registry.access.redhat.com/ubi9/ubi@sha256:2d21cd0f4df65ece0483d3c4469887d09070077ebef20efb9f3da67016718096 AS venv
 COPY bazarr-requirements.txt /tmp/requirements.txt
 RUN dnf install --assumeyes --nodocs --setopt=install_weak_deps=0 python3.12 python3.12-pip \
  && dnf clean all \
