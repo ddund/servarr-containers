@@ -16,7 +16,7 @@ RUN curl --fail --silent --show-error --location --retry 3 --retry-delay 5 --out
     "Branch=$BRANCH" > /app/package_info
 
 # --- Runtime stage ---
-FROM registry.access.redhat.com/ubi9/ubi-minimal@sha256:ef035740c07083958046691de352cf88de710866187d28116e9616afb55e8215
+FROM registry.access.redhat.com/ubi9/ubi-minimal@sha256:66d1fdeeb28ccb47a769750494fddba2b23ddbca7dc3958f67ede3ff1d501b3d
 RUN microdnf install --assumeyes --nodocs --setopt=install_weak_deps=0 libicu tzdata \
  && microdnf clean all \
  && mkdir /config
